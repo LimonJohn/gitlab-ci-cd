@@ -1,0 +1,58 @@
+stages:
+  - build
+  - style
+  - test
+  - deploy
+
+build:
+  stage: build
+  tags:
+    - DO6
+  script:
+    - make -C code-samples clean
+    - make -C code-samples
+  after_script:
+    - 'if [ "$CI_JOB_STATUS" != "success" ]; then bash $CI_PROJECT_DIR/src/notification_telegram.sh "CI failed at build: $CI_JOB_STATUS"; fi'
+  artifacts:
+    paths:
+      - code-samples/DO
+    expire_in: 30 days
+
+style:
+  stage: style
+  tags:
+    - DO6
+  needs:
+    - build
+  script:
+    - clang-format --version
+    - clang-format -n --verbose --Werror code-samples/*.c
+  after_script:
+    - 'if [ "$CI_JOB_STATUS" != "success" ]; then bash $CI_PROJECT_DIR/src/notification_telegram.sh "CI failed at style: $CI_JOB_STATUS"; fi'
+
+test:
+  stage: test
+  tags:
+    - DO6
+  needs:
+    - build
+    - style
+  script:
+    - bash src/integration_test.sh
+    - 'bash $CI_PROJECT_DIR/src/notification_telegram.sh "CI: passed (build, style, test)"'
+  after_script:
+    - 'if [ "$CI_JOB_STATUS" != "success" ]; then bash $CI_PROJECT_DIR/src/notification_telegram.sh "CI failed at test: $CI_JOB_STATUS"; fi'
+
+deploy:
+  stage: deploy
+  tags:
+    - DO6
+  needs:
+    - build
+    - test
+  when: manual
+  script:
+    - bash src/deploy.sh
+    - 'bash $CI_PROJECT_DIR/src/notification_telegram.sh "CD: passed (deployed to VM2)"'
+  after_script:
+    - 'if [ "$CI_JOB_STATUS" != "success" ]; then bash $CI_PROJECT_DIR/src/notification_telegram.sh "CD failed: $CI_JOB_STATUS"; fi'

@@ -1,0 +1,16 @@
+# Build artifacts
+code-samples/DO
+*.o
+*.d
+*.out
+
+# Local secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+Third-party materials
+=====================
+
+The C sample application, Makefile and clang-format configuration in
+`code-samples` were provided by School 21 for the DO6 assignment. They are
+included because the pipeline builds and tests them. The sample was
+reformatted with clang-format (Google style); its logic is unchanged.
+
+The original sample application is not covered by the MIT license for the
+CI/CD configuration in this repository.
